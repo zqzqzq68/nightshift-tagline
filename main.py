@@ -66,6 +66,13 @@ def write_tagline(line, output_path):
         handle.write(line)
 
 
+def verify_written(line, output_path):
+    """Read the file back and confirm it holds exactly the line."""
+    with open(output_path, "r", encoding="utf-8", newline="") as handle:
+        written = handle.read()
+    return written == line
+
+
 def main(argv):
     """Entry point: check the tagline, then write it out."""
     problems = check_tagline(TAGLINE)
@@ -75,6 +82,13 @@ def main(argv):
         return 1
     output_path = argv[1] if len(argv) > 1 else DEFAULT_OUTPUT
     write_tagline(TAGLINE, output_path)
+    if not verify_written(TAGLINE, output_path):
+        print(
+            "error: %s does not hold the tagline after writing"
+            % output_path,
+            file=sys.stderr,
+        )
+        return 1
     print(TAGLINE)
     print(
         "wrote %d characters, %d words, to %s"
